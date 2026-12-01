@@ -25,8 +25,8 @@ rummaging around in the Checkmk UI — a client, a stakeholder, the person watch
 
 It shows only non-OK services, in three buckets — **Critical**, **Warning**, and
 **Acknowledged (someone's on it)** — and nothing else. The Checkmk UI stays hidden, your
-automation credentials never leave the server, and it works on any Checkmk from the free **Raw**
-edition up, with no public share link to expire or leak.
+automation credentials never leave the server, and it works on any Checkmk from the free **Community**
+edition (formerly Raw) up, with no public share link to expire or leak.
 
 ![Busy → being worked → all clear](docs/images/demo.gif)
 
@@ -56,7 +56,7 @@ Everything else, briefly:
 | **Problems only** | Three fixed buckets, no dashboards to build, no settings to get lost in. **Empty means healthy.** |
 | **Brandable** | Your logo, title, an optional support-contact footer, and optional HTTP basic auth — a client-portal look. |
 | **Tiny & air-gapped-friendly** | One FastAPI app, native (systemd + nginx) or container (Podman/Docker). No CDN calls, no outbound dependencies; offline installs are first-class. |
-| **Runs on Checkmk Raw** | A pure presentation layer over the REST API — no commercial edition or license tier required. |
+| **Runs on Checkmk Community** | A pure presentation layer over the REST API — no commercial edition or license tier required. |
 | **Distributed-monitoring aware** | Filter to a single site, or show them all. |
 
 How alerts are sorted:
@@ -126,7 +126,7 @@ already knows about non-OK services and presents it safely and simply.
 
 - **Multi-tenant.** There's no per-client data isolation. Basic auth is all-or-nothing per site:
   anyone who can open the page sees every problem on that site. Real per-customer scoping needs
-  Checkmk's own contact-group RBAC or a paid MSP edition.
+  Checkmk's own contact-group RBAC or the paid Ultimate with Multi-Tenancy edition (formerly MSP).
 - **Observability.** No metrics, logs, traces, historical graphs, independent checks, or
   notifications. It shows Checkmk's current problem state, nothing more.
 - **Real-time.** The front-end auto-refreshes every ~30 seconds. Close enough for a wallboard,
@@ -136,7 +136,7 @@ already knows about non-OK services and presents it safely and simply.
   acknowledgement comment.
 
 If you need per-tenant isolation, metrics and history, or independent checks and alerting, use
-native Checkmk RBAC / the MSP edition, Grafana, or Uptime Kuma respectively. **This tool
+native Checkmk RBAC / Ultimate with Multi-Tenancy, Grafana, or Uptime Kuma respectively. **This tool
 deliberately does one small thing.**
 
 > **TLS note:** certificate verification to Checkmk is **off by default**, since these setups
@@ -152,12 +152,13 @@ Browser ──GET──▶ Checkmk Client Dashboard ──read-only GET──▶
 
 Three endpoints, and that's the lot: `GET /` serves the single-page dashboard, `GET /api/config`
 hands the page its title and site name, and `GET /api/problems` makes the one call to Checkmk,
-sorts the result into Critical / Warning / Acknowledged, and returns it. The browser never talks
+sorts the result into Critical / Warning / Acknowledged, and returns it. Static assets (CSS,
+fonts, your logo) are served from `/static`, which is not behind basic auth. The browser never talks
 to Checkmk directly and never sees a credential.
 
 ## Requirements
 
-- An existing Checkmk instance (Raw or any edition) with a read-only automation user
+- An existing Checkmk instance (Community/Raw or any other edition) with a read-only automation user
 - Python 3.12+ (tested on 3.15), or Podman / Docker
 
 ## Contributing
