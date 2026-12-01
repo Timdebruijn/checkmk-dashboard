@@ -141,11 +141,6 @@ function formatDate(ts) {
   return d.toLocaleString('en-GB', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
 }
 
-function extractTicket(comment) {
-  const m = comment.match(/[A-Z][A-Z0-9]*-\d+/i);
-  return m ? m[0].toUpperCase() : comment;
-}
-
 function renderTable(tbodyId, rows, cols) {
   const tbody = document.getElementById(tbodyId);
   if (!rows.length) {
@@ -158,7 +153,7 @@ function renderTable(tbodyId, rows, cols) {
         <td><i class="bi bi-hdd-rack me-1 text-muted"></i>${escapeHtml(r.host)}</td>
         <td>${escapeHtml(r.service)}</td>
         <td class="text-muted small">${escapeHtml(r.output)}</td>
-        <td><span class="ticket-badge">${escapeHtml(extractTicket(r.ack_comment))}</span></td>
+        <td><span class="ticket-badge">${escapeHtml(r.ticket)}</span></td>
         <td class="text-muted small">${formatDate(r.last_change)}</td>
       </tr>`;
     }

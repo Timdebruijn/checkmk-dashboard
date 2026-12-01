@@ -1,6 +1,7 @@
 import httpx2
 import logging
 import os
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -10,6 +11,13 @@ CMK_SECRET = os.getenv("CMK_SECRET")    # automation secret
 CMK_SITE   = os.getenv("CMK_SITE")      # filter on this site (optional)
 
 TICKET_PATTERN = os.getenv("TICKET_PATTERN", "INC")  # prefix of ticket numbers in acknowledge comments
+
+# Prefix as a whole token followed by digits, with or without a dash:
+# INC-1234, INC0012345, .../browse/INC-1234 — but not "since" or "INCIDENT".
+_TICKET_RE = re.compile(
+    rf"(?<![A-Za-z0-9]){re.escape(TICKET_PATTERN)}-?\d+(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
 
 
 def validate_config() -> None:
@@ -32,9 +40,10 @@ def _headers():
         "Accept": "application/json",
     }
 
-def _has_ticket(comment: str) -> bool:
-    """Check if the acknowledge comment contains a ticket number."""
-    return TICKET_PATTERN.upper() in comment.upper()
+def _find_ticket(comment: str) -> str | None:
+    """Return the first ticket number in the comment, uppercased, or None."""
+    match = _TICKET_RE.search(comment)
+    return match.group(0).upper() if match else None
 
 async def get_problems(client: httpx2.AsyncClient) -> dict:
     resp = await client.get(
@@ -73,8 +82,9 @@ async def get_problems(client: httpx2.AsyncClient) -> dict:
             "ack_comment": " ".join(c[2] for c in ext.get("comments_with_info", []) if len(c) > 2),
             "last_change": ext.get("last_state_change", ""),
         }
+        item["ticket"] = _find_ticket(item["ack_comment"])
 
-        if item["ack"] and _has_ticket(item["ack_comment"]):
+        if item["ack"] and item["ticket"]:
             acknowledged.append(item)
         elif item["state"] == 2:
             critical.append(item)

@@ -48,26 +48,38 @@ class TestValidateConfig:
 
 
 # ---------------------------------------------------------------------------
-# _has_ticket
+# _find_ticket
 # ---------------------------------------------------------------------------
 
-class TestHasTicket:
-    def test_ticket_present_exact_case(self):
+class TestFindTicket:
+    @pytest.mark.parametrize("comment, expected", [
+        ("INC0012345 – disk full", "INC0012345"),
+        ("inc9999 problem acknowledged", "INC9999"),
+        ("INC-1234", "INC-1234"),
+        ("https://helpdesk.example.com/browse/INC-1234", "INC-1234"),
+        ("See ticket INC-1234 for more information", "INC-1234"),
+        ("Server-1 down, INC-1234", "INC-1234"),
+    ])
+    def test_ticket_found(self, comment, expected):
         mod = _reload_checkmk(TICKET_PATTERN="INC")
-        assert mod._has_ticket("INC0012345 – disk full") is True
+        assert mod._find_ticket(comment) == expected
 
-    def test_ticket_present_lowercase(self):
+    @pytest.mark.parametrize("comment", [
+        "no ticket here",
+        "acked since monday, waiting for vendor",
+        "incorrect threshold, fixing",
+        "INCIDENT 42 reported by phone",
+        "XINC-1234",
+        "INC-",
+    ])
+    def test_no_ticket(self, comment):
         mod = _reload_checkmk(TICKET_PATTERN="INC")
-        assert mod._has_ticket("inc9999 problem acknowledged") is True
-
-    def test_ticket_absent(self):
-        mod = _reload_checkmk(TICKET_PATTERN="INC")
-        assert mod._has_ticket("no ticket here") is False
+        assert mod._find_ticket(comment) is None
 
     def test_custom_pattern(self):
-        mod = _reload_checkmk(TICKET_PATTERN="CHG")
-        assert mod._has_ticket("CHG001 change window") is True
-        assert mod._has_ticket("INC001 ignored") is False
+        mod = _reload_checkmk(TICKET_PATTERN="KT1")
+        assert mod._find_ticket("https://x.atlassian.net/browse/KT1-5542") == "KT1-5542"
+        assert mod._find_ticket("INC001 ignored") is None
 
 
 # ---------------------------------------------------------------------------
@@ -165,6 +177,7 @@ async def test_get_problems_categorises_services(monkeypatch):
 
     assert len(result["acknowledged"]) == 1
     assert result["acknowledged"][0]["host"] == "server03"
+    assert result["acknowledged"][0]["ticket"] == "INC0099"
 
 
 async def test_get_problems_raises_on_http_error(monkeypatch):
