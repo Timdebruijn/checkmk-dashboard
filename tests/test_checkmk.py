@@ -13,11 +13,16 @@ import httpx2
 # Helpers
 # ---------------------------------------------------------------------------
 
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
 def _reload_checkmk(**env_overrides):
     """(Re-)import checkmk with the given environment variables set."""
     for key, value in env_overrides.items():
         os.environ[key] = value
-    # Remove cached module so load_dotenv / os.getenv picks up new values
+    # Remove the cached module so its module-level os.getenv calls run again
     sys.modules.pop("checkmk", None)
     import checkmk as mod
     return mod
@@ -169,6 +174,7 @@ class MockTransport(httpx2.AsyncBaseTransport):
         )
 
 
+@pytest.mark.anyio
 async def test_get_problems_categorises_services(monkeypatch):
     mod = _reload_checkmk(
         CMK_URL="http://mock-checkmk.example.com/site",
@@ -194,6 +200,7 @@ async def test_get_problems_categorises_services(monkeypatch):
     assert result["acknowledged"][0]["ticket"] == "INC0099"
 
 
+@pytest.mark.anyio
 async def test_get_problems_raises_on_http_error(monkeypatch):
     mod = _reload_checkmk(
         CMK_URL="http://mock-checkmk.example.com/site",
