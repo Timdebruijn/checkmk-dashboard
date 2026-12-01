@@ -147,23 +147,13 @@ function renderTable(tbodyId, rows, cols) {
     tbody.innerHTML = `<tr><td colspan="${cols}" class="text-center text-muted py-3">No issues <i class="bi bi-check-circle text-success"></i></td></tr>`;
     return;
   }
-  tbody.innerHTML = rows.map(r => {
-    if (tbodyId === 'tableAck') {
-      return `<tr>
-        <td><i class="bi bi-hdd-rack me-1 text-muted"></i>${escapeHtml(r.host)}</td>
-        <td>${escapeHtml(r.service)}</td>
-        <td class="text-muted small">${escapeHtml(r.output)}</td>
-        <td><span class="ticket-badge">${escapeHtml(r.ticket)}</span></td>
-        <td class="text-muted small">${formatDate(r.last_change)}</td>
-      </tr>`;
-    }
-    return `<tr>
+  tbody.innerHTML = rows.map(r => `<tr>
       <td><i class="bi bi-hdd-rack me-1 text-muted"></i>${escapeHtml(r.host)}</td>
       <td>${escapeHtml(r.service)}</td>
       <td class="text-muted small">${escapeHtml(r.output)}</td>
+      ${tbodyId === 'tableAck' ? `<td><span class="ticket-badge">${escapeHtml(r.ticket)}</span></td>` : ''}
       <td class="text-muted small">${formatDate(r.last_change)}</td>
-    </tr>`;
-  }).join('');
+    </tr>`).join('');
 }
 
 async function loadConfig() {

@@ -3,7 +3,6 @@ import os
 import secrets
 import ssl
 from contextlib import asynccontextmanager
-from typing import Optional
 
 import httpx2
 from fastapi import Depends, FastAPI, HTTPException, Request, status
@@ -48,7 +47,7 @@ _auth_enabled  = bool(_AUTH_USER and _AUTH_PASSWORD)
 
 _security = HTTPBasic(auto_error=False)
 
-def _require_auth(credentials: Optional[HTTPBasicCredentials] = Depends(_security)):
+def _require_auth(credentials: HTTPBasicCredentials | None = Depends(_security)):
     if not _auth_enabled:
         return
     # `&` (not `and`) so both comparisons always run — avoids leaking, via timing,
