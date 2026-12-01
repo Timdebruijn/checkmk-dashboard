@@ -95,7 +95,7 @@ MOCK_SERVICES = [
             "state": 2,
             "plugin_output": "CRIT - load 95%",
             "acknowledged": 0,
-            "comments_with_info": [],
+            "comments_with_extra_info": [],
             "last_state_change": "2024-01-01T00:00:00Z",
         }
     },
@@ -107,7 +107,7 @@ MOCK_SERVICES = [
             "state": 1,
             "plugin_output": "WARN - 85% used",
             "acknowledged": 0,
-            "comments_with_info": [],
+            "comments_with_extra_info": [],
             "last_state_change": "2024-01-01T01:00:00Z",
         }
     },
@@ -119,7 +119,7 @@ MOCK_SERVICES = [
             "state": 2,
             "plugin_output": "CRIT - memory 99%",
             "acknowledged": 1,
-            "comments_with_info": [["user", "2024-01-01", "INC0099 – investigating"]],
+            "comments_with_extra_info": [[1, "user", "INC0099 – investigating", 4, 1704067200]],
             "last_state_change": "2024-01-01T02:00:00Z",
         }
     },
@@ -131,8 +131,23 @@ MOCK_SERVICES = [
             "state": 1,
             "plugin_output": "WARN - packet loss",
             "acknowledged": 1,
-            "comments_with_info": [["user", "2024-01-01", "checking"]],
+            "comments_with_extra_info": [[2, "user", "checking", 4, 1704070800]],
             "last_state_change": "2024-01-01T03:00:00Z",
+        }
+    },
+    # Acknowledged; the ticket is only in a plain user comment → stays critical
+    {
+        "extensions": {
+            "host_name": "server05",
+            "description": "Backup",
+            "state": 2,
+            "plugin_output": "CRIT - last backup failed",
+            "acknowledged": 1,
+            "comments_with_extra_info": [
+                [3, "user", "INC-777 planned maintenance last week", 1, 1704000000],
+                [4, "user", "looking into it", 4, 1704074400],
+            ],
+            "last_state_change": "2024-01-01T04:00:00Z",
         }
     },
 ]
@@ -167,8 +182,7 @@ async def test_get_problems_categorises_services(monkeypatch):
     async with httpx2.AsyncClient(transport=transport) as client:
         result = await mod.get_problems(client)
 
-    assert len(result["critical"]) == 1
-    assert result["critical"][0]["host"] == "server01"
+    assert {c["host"] for c in result["critical"]} == {"server01", "server05"}
 
     assert len(result["warning"]) == 2  # server02 + server04 (ack without ticket)
     warning_hosts = {w["host"] for w in result["warning"]}

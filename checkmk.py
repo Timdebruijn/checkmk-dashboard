@@ -20,6 +20,11 @@ _TICKET_RE = re.compile(
 )
 
 
+# comments_with_extra_info entries are [id, author, comment, entry_type, entry_time];
+# entry_type 4 is an acknowledgement (1 user, 2 downtime, 3 flapping).
+_ACK_COMMENT_TYPE = 4
+
+
 def validate_config() -> None:
     """Raise RuntimeError if required Checkmk env vars are missing."""
     missing = [name for name, val in [
@@ -58,7 +63,7 @@ async def get_problems(client: httpx2.AsyncClient) -> dict:
                 "state",
                 "plugin_output",
                 "acknowledged",
-                "comments_with_info",
+                "comments_with_extra_info",
                 "last_state_change",
             ],
         },
@@ -79,7 +84,10 @@ async def get_problems(client: httpx2.AsyncClient) -> dict:
             "output":      ext.get("plugin_output", ""),
             "state":       ext.get("state", -1),          # 1=WARN, 2=CRIT, 3=UNKNOWN
             "ack":         bool(ext.get("acknowledged")),
-            "ack_comment": " ".join(c[2] for c in ext.get("comments_with_info", []) if len(c) > 2),
+            "ack_comment": " ".join(
+                c[2] for c in ext.get("comments_with_extra_info", [])
+                if len(c) > 3 and c[3] == _ACK_COMMENT_TYPE
+            ),
             "last_change": ext.get("last_state_change", ""),
         }
         item["ticket"] = _find_ticket(item["ack_comment"])
