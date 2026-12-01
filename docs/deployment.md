@@ -350,7 +350,7 @@ python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # fill in your values
-uvicorn main:app --reload
+uvicorn main:app --env-file .env --reload
 ```
 
 Available at `http://localhost:8000`.

@@ -35,8 +35,8 @@ update by pulling `main` and rebuilding or restarting.
 Everything below can be checked in `main.py` and `checkmk.py`.
 
 - **The Checkmk credential** is `CMK_USER` and `CMK_SECRET`, read from the
-  environment when the process starts. In practice that is a `.env` file loaded
-  by python-dotenv, `--env-file` for a container, or `EnvironmentFile=` for
+  environment when the process starts. In practice that is a `.env` file passed
+  with uvicorn's `--env-file` locally, `--env-file` for a container, or `EnvironmentFile=` for
   systemd; the deployment guide keeps the file outside the image and at mode
   600. It is sent as an `Authorization: Bearer` header on every request to
   Checkmk. No endpoint returns it (`/api/config` returns only the title, the
