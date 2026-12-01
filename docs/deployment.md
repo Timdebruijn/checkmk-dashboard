@@ -13,7 +13,7 @@ security), see **[configuration.md](configuration.md)**.
 ## Requirements
 
 - Python 3.12 or higher (tested on 3.14)
-- A Checkmk instance with REST API access (works on the free **Raw** edition)
+- A Checkmk instance with REST API access (works on the free **Community** edition, formerly Raw)
 - An automation user in Checkmk (see [Step 2](#step-2--create-an-automation-user-in-checkmk))
 
 ---
