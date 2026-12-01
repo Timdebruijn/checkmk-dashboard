@@ -39,12 +39,6 @@ def validate_config() -> None:
         )
 
 
-def _headers():
-    return {
-        "Authorization": f"Bearer {CMK_USER} {CMK_SECRET}",
-        "Accept": "application/json",
-    }
-
 def _find_ticket(comment: str) -> str | None:
     """Return the first ticket number in the comment, uppercased, or None."""
     match = _TICKET_RE.search(comment)
@@ -53,7 +47,10 @@ def _find_ticket(comment: str) -> str | None:
 async def get_problems(client: httpx2.AsyncClient) -> dict:
     resp = await client.get(
         f"{CMK_URL}/check_mk/api/1.0/domain-types/service/collections/all",
-        headers=_headers(),
+        headers={
+            "Authorization": f"Bearer {CMK_USER} {CMK_SECRET}",
+            "Accept": "application/json",
+        },
         params={
             "query": '{"op": ">=", "left": "state", "right": "1"}',
             **({"sites": [CMK_SITE]} if CMK_SITE else {}),
