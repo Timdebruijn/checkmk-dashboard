@@ -121,3 +121,14 @@ def test_auth_succeeds_with_correct_credentials():
         main_module._auth_enabled = original_auth_enabled
         main_module._AUTH_USER = original_user
         main_module._AUTH_PASSWORD = original_pass
+
+
+# ---------------------------------------------------------------------------
+# TLS
+# ---------------------------------------------------------------------------
+
+def test_ca_bundle_is_loaded_at_startup(monkeypatch, tmp_path):
+    monkeypatch.setenv("CMK_CA_BUNDLE", str(tmp_path / "missing.pem"))
+    with pytest.raises(FileNotFoundError):
+        with TestClient(main_module.app):
+            pass

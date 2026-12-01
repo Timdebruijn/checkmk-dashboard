@@ -1,6 +1,7 @@
 import logging
 import os
 import secrets
+import ssl
 from contextlib import asynccontextmanager
 from typing import Optional
 
@@ -10,7 +11,7 @@ load_dotenv()
 logging.basicConfig(level=logging.ERROR)
 logger = logging.getLogger(__name__)
 
-import httpx
+import httpx2
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
@@ -22,12 +23,17 @@ from checkmk import get_problems, validate_config
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     validate_config()
-    # verify=False: SSL certificate verification is intentionally disabled.
-    # This dashboard targets internal Checkmk instances that commonly use
-    # self-signed certificates. Set CMK_TLS_VERIFY=true to enable verification
-    # or point to a CA bundle via CMK_CA_BUNDLE if your setup requires it.
-    tls_verify: bool | str = os.getenv("CMK_CA_BUNDLE") or (os.getenv("CMK_TLS_VERIFY", "").lower() == "true")
-    async with httpx.AsyncClient(verify=tls_verify, timeout=10) as client:
+    # TLS verification is off by default: this dashboard targets internal
+    # Checkmk instances that commonly use self-signed certificates.
+    # CMK_TLS_VERIFY=true verifies against the OS trust store;
+    # CMK_CA_BUNDLE verifies against that CA file instead.
+    ca_bundle = os.getenv("CMK_CA_BUNDLE")
+    tls_verify: bool | ssl.SSLContext = (
+        ssl.create_default_context(cafile=ca_bundle)
+        if ca_bundle
+        else os.getenv("CMK_TLS_VERIFY", "").lower() == "true"
+    )
+    async with httpx2.AsyncClient(verify=tls_verify, timeout=10) as client:
         app.state.http_client = client
         yield
 

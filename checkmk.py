@@ -1,4 +1,4 @@
-import httpx
+import httpx2
 import logging
 import os
 
@@ -36,7 +36,7 @@ def _has_ticket(comment: str) -> bool:
     """Check if the acknowledge comment contains a ticket number."""
     return TICKET_PATTERN.upper() in comment.upper()
 
-async def get_problems(client: httpx.AsyncClient) -> dict:
+async def get_problems(client: httpx2.AsyncClient) -> dict:
     resp = await client.get(
         f"{CMK_URL}/check_mk/api/1.0/domain-types/service/collections/all",
         headers=_headers(),

@@ -1,13 +1,13 @@
 """
 Tests for checkmk.py – unit tests that do not require a live Checkmk instance.
-All HTTP calls are intercepted with pytest-httpx (or httpx mock transport).
+All HTTP calls are intercepted with a mock httpx2 transport.
 """
 
 import importlib
 import os
 import sys
 import pytest
-import httpx
+import httpx2
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -126,16 +126,16 @@ MOCK_SERVICES = [
 ]
 
 
-class MockTransport(httpx.AsyncBaseTransport):
+class MockTransport(httpx2.AsyncBaseTransport):
     """Returns a canned JSON response for any request."""
 
     def __init__(self, payload: dict, status_code: int = 200):
         self._payload = payload
         self._status_code = status_code
 
-    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
         import json
-        return httpx.Response(
+        return httpx2.Response(
             self._status_code,
             headers={"Content-Type": "application/json"},
             content=json.dumps(self._payload).encode(),
@@ -152,7 +152,7 @@ async def test_get_problems_categorises_services(monkeypatch):
     )
 
     transport = MockTransport({"value": MOCK_SERVICES})
-    async with httpx.AsyncClient(transport=transport) as client:
+    async with httpx2.AsyncClient(transport=transport) as client:
         result = await mod.get_problems(client)
 
     assert len(result["critical"]) == 1
@@ -176,6 +176,6 @@ async def test_get_problems_raises_on_http_error(monkeypatch):
     )
 
     transport = MockTransport({}, status_code=503)
-    async with httpx.AsyncClient(transport=transport) as client:
-        with pytest.raises(httpx.HTTPStatusError):
+    async with httpx2.AsyncClient(transport=transport) as client:
+        with pytest.raises(httpx2.HTTPStatusError):
             await mod.get_problems(client)
