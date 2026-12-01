@@ -43,7 +43,7 @@ Every non-OK service is placed in one of three categories:
 |---|---|
 | **Critical** | State = CRIT (2), not acknowledged with a ticket |
 | **Warning** | State = WARN (1) or UNKNOWN (3), not acknowledged with a ticket |
-| **Acknowledged** | Acknowledged **and** the comment contains `TICKET_PATTERN` |
+| **Acknowledged** | Acknowledged **and** the comment contains a ticket number (`TICKET_PATTERN` followed by digits) |
 
 A service only appears under **Acknowledged** if it has both an acknowledgement *and* a comment
 containing a ticket number matching the configured `TICKET_PATTERN`.
@@ -66,6 +66,7 @@ Supported input formats in the acknowledge comment:
 
 ```
 INC-1234
+INC0012345
 https://helpdesk.yourcompany.com/browse/INC-1234
 See ticket INC-1234 for more information
 KT1-5542
@@ -80,7 +81,9 @@ TICKET_PATTERN=KT1     # matches KT1-5542
 TICKET_PATTERN=TICKET  # matches TICKET-42
 ```
 
-The check is case-insensitive.
+The check is case-insensitive. The prefix must be followed by digits, with or without a dash,
+and must stand on its own: `INC-1234` and `INC0012345` match, but words like "since",
+"incorrect" or "INCIDENT" do not.
 
 ---
 
