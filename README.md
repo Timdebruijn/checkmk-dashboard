@@ -105,7 +105,7 @@ docker run --rm -p 9000:9000 --env-file .env checkmk-dashboard
 ```bash
 python3 -m venv venv
 venv/bin/pip install -r requirements.txt
-venv/bin/uvicorn main:app --host 127.0.0.1 --port 9000
+venv/bin/uvicorn main:app --env-file .env --host 127.0.0.1 --port 9000
 # → http://localhost:9000
 ```
 
