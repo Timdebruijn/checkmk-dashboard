@@ -158,7 +158,7 @@ to Checkmk directly and never sees a credential.
 ## Requirements
 
 - An existing Checkmk instance (Raw or any edition) with a read-only automation user
-- Python 3.12+ (tested on 3.14), or Podman / Docker
+- Python 3.12+ (tested on 3.15), or Podman / Docker
 
 ## Contributing
 
