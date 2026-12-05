@@ -75,21 +75,22 @@ async def get_problems(client: httpx2.AsyncClient) -> dict:
 
     for svc in services:
         ext = svc.get("extensions", {})
+        # The acknowledgement text stays server-side: it can hold internal notes,
+        # and this page is meant to be shown to clients. Only the ticket number goes out.
+        ack_comment = " ".join(
+            c[2] for c in ext.get("comments_with_extra_info", [])
+            if len(c) > 3 and c[3] == _ACK_COMMENT_TYPE
+        )
         item = {
             "host":        ext.get("host_name", ""),
             "service":     ext.get("description", ""),
             "output":      ext.get("plugin_output", ""),
             "state":       ext.get("state", -1),          # 1=WARN, 2=CRIT, 3=UNKNOWN
-            "ack":         bool(ext.get("acknowledged")),
-            "ack_comment": " ".join(
-                c[2] for c in ext.get("comments_with_extra_info", [])
-                if len(c) > 3 and c[3] == _ACK_COMMENT_TYPE
-            ),
             "last_change": ext.get("last_state_change", ""),
+            "ticket":      _find_ticket(ack_comment),
         }
-        item["ticket"] = _find_ticket(item["ack_comment"])
 
-        if item["ack"] and item["ticket"]:
+        if ext.get("acknowledged") and item["ticket"]:
             acknowledged.append(item)
         elif item["state"] == 2:
             critical.append(item)
