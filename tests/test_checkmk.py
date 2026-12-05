@@ -199,6 +199,12 @@ async def test_get_problems_categorises_services(monkeypatch):
     assert result["acknowledged"][0]["host"] == "server03"
     assert result["acknowledged"][0]["ticket"] == "INC0099"
 
+    # Acknowledgement comments can hold internal notes; they must not reach the browser.
+    for bucket in result.values():
+        for item in bucket:
+            assert "ack_comment" not in item
+            assert "investigating" not in str(item)
+
 
 @pytest.mark.anyio
 async def test_get_problems_raises_on_http_error(monkeypatch):
