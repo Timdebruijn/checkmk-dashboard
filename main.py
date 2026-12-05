@@ -3,6 +3,7 @@ import os
 import secrets
 import ssl
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx2
 from fastapi import Depends, FastAPI, HTTPException, Request, status
@@ -36,7 +37,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+STATIC_DIR = Path(__file__).parent / "static"
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 # --- Basic auth (optional) ---
 # Only active when both DASHBOARD_USER and DASHBOARD_PASSWORD are set in .env.
@@ -67,7 +70,7 @@ def _require_auth(credentials: HTTPBasicCredentials | None = Depends(_security))
 
 @app.get("/")
 async def root(_: None = Depends(_require_auth)):
-    return FileResponse("static/index.html")
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/api/config")
