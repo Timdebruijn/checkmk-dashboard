@@ -98,6 +98,6 @@ async def problems(request: Request, _: None = Depends(_require_auth)):
     try:
         data = await get_problems(request.app.state.http_client)
         return data
-    except Exception as e:
-        logger.exception("Failed to fetch problems from Checkmk: %s", e)
+    except Exception:
+        logger.exception("Failed to fetch problems from Checkmk")
         raise HTTPException(status_code=500, detail="Could not connect to Checkmk.")
