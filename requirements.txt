@@ -1,4 +1,4 @@
 fastapi~=0.166.0
 uvicorn~=0.56.0
 httpx2~=2.18.0
-python-dotenv~=1.2.4
+python-dotenv~=1.2.4  # used by uvicorn --env-file, not imported by the app
