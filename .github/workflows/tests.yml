@@ -28,7 +28,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pytest tests/ -v
+          pytest tests/ -v -W error
         env:
           CMK_URL: "http://mock-checkmk.example.com/site"
           CMK_USER: "automation"
