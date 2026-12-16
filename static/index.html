@@ -159,6 +159,7 @@ function renderTable(tbodyId, rows, cols) {
 async function loadConfig() {
   try {
     const res  = await fetch('/api/config');
+    if (!res.ok) return; // keep the default title
     const cfg  = await res.json();
     document.getElementById('pageTitle').textContent = cfg.title;
     document.getElementById('navTitle').textContent  = cfg.title;
